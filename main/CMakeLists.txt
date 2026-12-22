@@ -1,0 +1,38 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "buzzer.c"
+        "buttons.c"
+        "display.c"
+        "usb_drive.c"
+        "lua_app.c"
+        "ui.c"
+        "transfer.c"
+        "transfer_wifi.c"
+        "transfer_ble.c"
+        "keyboard.c"
+
+    INCLUDE_DIRS
+        "."
+
+    PRIV_REQUIRES
+        bt
+        esp_http_server
+        esp_hw_support
+        esp_driver_gpio
+        esp_driver_ledc
+        esp_driver_spi
+        esp_event
+        esp_lcd
+        esp_netif
+        esp_timer
+        esp_wifi
+        fatfs
+        lwip
+        lvgl
+        nvs_flash
+        wear_levelling
+        lua
+        usb
+        usb_host_hid
+)

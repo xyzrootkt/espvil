@@ -1,0 +1,50 @@
+# ESP-IDF build
+build/
+sdkconfig
+sdkconfig.old
+sdkconfig.backup
+dependencies.lock
+
+# ESP-IDF generated files
+managed_components/
+components/*/build/
+
+# Compilation database
+compile_commands.json
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Logs
+*.log
+
+# Firmware binaries
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
