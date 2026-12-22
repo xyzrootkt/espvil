@@ -11,6 +11,7 @@ idf_component_register(
         "transfer_wifi.c"
         "transfer_ble.c"
         "keyboard.c"
+        "wifi_manager.c"
 
     INCLUDE_DIRS
         "."

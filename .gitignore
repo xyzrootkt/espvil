@@ -45,6 +45,9 @@ venv/
 *.swo
 *~
 
+# Cache
+.cache/
+
 # OS
 .DS_Store
 Thumbs.db

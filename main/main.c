@@ -3,12 +3,12 @@
 #include "config.h"
 #include "display.h"
 #include "esp_log.h"
-#include "esp_netif.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lua_app.h"
 #include "ui.h"
 #include "usb_drive.h"
+#include "wifi_manager.h"
 
 #if CONFIG_ESPVIL_USB_HOST
 #include "keyboard.h"
@@ -21,16 +21,24 @@ void app_main(void) {
     buttons_init();
     display_init();
 
-    ESP_ERROR_CHECK(esp_netif_init());
+    esp_err_t wifi_err = wifi_manager_init();
+
+    if (wifi_err != ESP_OK) {
+        ESP_LOGW(TAG, "Wi-Fi initialization failed: %s", esp_err_to_name(wifi_err));
+    } else {
+        ESP_LOGI(TAG, "Wi-Fi initialized in STA mode");
+    }
 
 #if CONFIG_ESPVIL_USB_HOST
     esp_err_t keyboard_err = keyboard_init();
+
     if (keyboard_err != ESP_OK) {
         ESP_LOGW(TAG, "USB keyboard init warning: %s", esp_err_to_name(keyboard_err));
     }
 #endif
 
     esp_err_t usb_err = usb_drive_init();
+
     if (usb_err != ESP_OK) {
         ESP_LOGW(TAG, "USB drive init warning: %s", esp_err_to_name(usb_err));
     }
