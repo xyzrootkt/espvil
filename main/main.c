@@ -1,3 +1,4 @@
+#include "ble_manager.h"
 #include "buttons.h"
 #include "buzzer.h"
 #include "config.h"
@@ -27,6 +28,14 @@ void app_main(void) {
         ESP_LOGW(TAG, "Wi-Fi initialization failed: %s", esp_err_to_name(wifi_err));
     } else {
         ESP_LOGI(TAG, "Wi-Fi initialized in STA mode");
+    }
+
+    esp_err_t ble_err = ble_manager_init();
+
+    if (ble_err != ESP_OK) {
+        ESP_LOGW(TAG, "BLE initialization failed: %s", esp_err_to_name(ble_err));
+    } else {
+        ESP_LOGI(TAG, "BLE manager initialized");
     }
 
 #if CONFIG_ESPVIL_USB_HOST

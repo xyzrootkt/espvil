@@ -1,6 +1,7 @@
 
 #include "lua_app.h"
 
+#include "ble_manager.h"
 #include "buzzer.h"
 #include "esp_attr.h"
 #include "esp_chip_info.h"
@@ -602,6 +603,108 @@ static int l_sniffer_count(lua_State *L) {
     return 1;
 }
 
+static int l_ble_scan(lua_State *L) {
+    lua_Integer seconds = luaL_optinteger(L, 1, 10);
+
+    if (seconds < 1 || seconds > 60) {
+        return luaL_error(L, "scan duration must be 1-60 seconds");
+    }
+
+    esp_err_t err = ble_manager_scan_start((uint8_t)seconds);
+    if (err != ESP_OK) {
+        return lua_push_error(L, esp_err_to_name(err));
+    }
+
+    err = ble_manager_scan_wait((uint32_t)seconds * 1000U + 2000U);
+    if (err != ESP_OK) {
+        ble_manager_scan_stop();
+        return lua_push_error(L, esp_err_to_name(err));
+    }
+
+    ble_manager_device_t devices[BLE_MANAGER_MAX_DEVICES];
+    size_t               count = ble_manager_scan_results(devices, BLE_MANAGER_MAX_DEVICES);
+
+    lua_createtable(L, (int)count, 0);
+
+    for (size_t i = 0; i < count; i++) {
+        lua_createtable(L, 0, 6);
+
+        lua_pushstring(L, devices[i].name[0] ? devices[i].name : "Unknown");
+        lua_setfield(L, -2, "name");
+
+        lua_pushstring(L, devices[i].address);
+        lua_setfield(L, -2, "address");
+
+        lua_pushinteger(L, devices[i].rssi);
+        lua_setfield(L, -2, "rssi");
+
+        lua_pushinteger(L, devices[i].addr_type);
+        lua_setfield(L, -2, "addr_type");
+
+        if (devices[i].has_tx_power) {
+            lua_pushinteger(L, devices[i].tx_power);
+            lua_setfield(L, -2, "tx_power");
+        }
+
+        if (devices[i].has_mfg_id) {
+            lua_pushinteger(L, devices[i].mfg_id);
+            lua_setfield(L, -2, "mfg_id");
+        }
+
+        lua_rawseti(L, -2, (lua_Integer)(i + 1));
+    }
+
+    return 1;
+}
+
+static int l_ble_start(lua_State *L) {
+    const char *name = luaL_optstring(L, 1, NULL);
+
+    esp_err_t err = ble_manager_test_start(name);
+    if (err != ESP_OK) {
+        return lua_push_error(L, esp_err_to_name(err));
+    }
+
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+static int l_ble_stop(lua_State *L) {
+    ble_manager_test_stop();
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+static int l_ble_status(lua_State *L) {
+    ble_manager_status_t st;
+    ble_manager_get_status(&st);
+
+    lua_createtable(L, 0, 7);
+
+    lua_pushboolean(L, st.initialized);
+    lua_setfield(L, -2, "initialized");
+
+    lua_pushboolean(L, st.scanning);
+    lua_setfield(L, -2, "scanning");
+
+    lua_pushboolean(L, st.advertising);
+    lua_setfield(L, -2, "advertising");
+
+    lua_pushboolean(L, st.connected);
+    lua_setfield(L, -2, "connected");
+
+    lua_pushboolean(L, st.service_registered);
+    lua_setfield(L, -2, "service_registered");
+
+    lua_pushinteger(L, (lua_Integer)st.device_count);
+    lua_setfield(L, -2, "device_count");
+
+    lua_pushstring(L, st.peripheral_name);
+    lua_setfield(L, -2, "peripheral_name");
+
+    return 1;
+}
+
 static const luaL_Reg espvil_lib[] = {
     {"print", l_print},
     {"beep", l_beep},
@@ -628,6 +731,11 @@ static const luaL_Reg espvil_lib[] = {
 
     {"sniffer_set", l_sniffer_set},
     {"sniffer_count", l_sniffer_count},
+
+    {"ble_scan", l_ble_scan},
+    {"ble_start", l_ble_start},
+    {"ble_stop", l_ble_stop},
+    {"ble_status", l_ble_status},
 
     {NULL, NULL},
 };
@@ -675,6 +783,30 @@ esp_err_t lua_app_run_file(const char *path, char *out_log, size_t out_sz) {
 
     luaL_newlib(L, espvil_lib);
     lua_setglobal(L, "espvil");
+
+    ESP_LOGI(TAG, "Heap internal: free=%u largest=%u",
+         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+         (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+
+    ESP_LOGI(TAG, "Heap 8-bit: free=%u largest=%u",
+            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+
+    ESP_LOGI(TAG, "PSRAM: free=%u largest=%u",
+            (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+
+    errno = 0;
+    FILE *probe = fopen(path, "r");
+
+    if (probe == NULL) {
+        ESP_LOGE(TAG, "File probe failed: path=%s errno=%d (%s)",
+                path, errno, strerror(errno));
+    } else {
+        ESP_LOGI(TAG, "File probe OK: path=%s first_byte=%d",
+                path, fgetc(probe));
+        fclose(probe);
+    }
 
     int rc = luaL_dofile(L, path);
 

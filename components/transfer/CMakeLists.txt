@@ -1,0 +1,19 @@
+idf_component_register(
+    SRCS
+        "transfer.c"
+        "transfer_wifi.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_common
+    PRIV_REQUIRES
+        esp_event
+        esp_http_server
+        esp_hw_support
+        esp_netif
+        esp_wifi
+        fatfs
+        freertos
+        nvs_flash
+        usb_drive
+)

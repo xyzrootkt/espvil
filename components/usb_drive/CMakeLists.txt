@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "usb_drive.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_common
+    PRIV_REQUIRES
+        esp_partition
+        fatfs
+        log
+        wear_levelling
+)

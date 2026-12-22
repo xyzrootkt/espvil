@@ -1,0 +1,16 @@
+idf_component_register(
+    SRCS
+        "display.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        lvgl
+    PRIV_REQUIRES
+        config
+        esp_driver_gpio
+        esp_driver_spi
+        esp_lcd
+        esp_lcd_st7789
+        esp_timer
+        log
+)

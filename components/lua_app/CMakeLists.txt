@@ -1,0 +1,20 @@
+idf_component_register(
+    SRCS
+        "lua_app.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_common
+    PRIV_REQUIRES
+        ble_manager
+        buzzer
+        esp_hw_support
+        esp_netif
+        esp_system
+        esp_timer
+        esp_wifi
+        freertos
+        log
+        lua
+        lwip
+)

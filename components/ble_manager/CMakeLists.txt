@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "ble_manager.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_common
+    PRIV_REQUIRES
+        bt
+        freertos
+        log
+        nvs_flash
+)

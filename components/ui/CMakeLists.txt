@@ -1,0 +1,18 @@
+idf_component_register(
+    SRCS
+        "ui.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        buttons
+    PRIV_REQUIRES
+        ble_manager
+        config
+        display
+        keyboard
+        log
+        lua_app
+        lvgl
+        transfer
+        usb_drive
+)

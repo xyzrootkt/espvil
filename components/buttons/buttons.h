@@ -11,12 +11,3 @@ typedef enum {
 
 void     buttons_init(void);
 button_t buttons_poll(void);
-#pragma once
-
-#include "lvgl.h"
-
-#include <stdint.h>
-
-void          display_init(void);
-uint32_t      display_handle(void);
-lv_display_t *display_get_handle(void);

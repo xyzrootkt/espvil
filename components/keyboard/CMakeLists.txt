@@ -1,0 +1,14 @@
+idf_component_register(
+    SRCS
+        "keyboard.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_common
+    PRIV_REQUIRES
+        esp_hw_support
+        freertos
+        log
+        usb
+        usb_host_hid
+)

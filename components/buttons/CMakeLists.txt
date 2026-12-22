@@ -1,0 +1,11 @@
+idf_component_register(
+    SRCS
+        "buttons.c"
+    INCLUDE_DIRS
+        "."
+    PRIV_REQUIRES
+        config
+        esp_driver_gpio
+        esp_timer
+        log
+)

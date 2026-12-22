@@ -6,11 +6,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Lifecycle of the two upload methods. Only one runs at a time. */
+/* Lifecycle of Wi-Fi upload. */
 esp_err_t transfer_wifi_start(char *info, size_t info_sz);
 void      transfer_wifi_stop(void);
-esp_err_t transfer_ble_start(char *info, size_t info_sz);
-void      transfer_ble_stop(void);
 
 /* Status line shared between the transport tasks and the UI task. */
 void     transfer_status_set(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
